@@ -1,6 +1,4 @@
 import Fastify from "fastify";
-import swagger from "@fastify/swagger";
-import swaggerUI from "@fastify/swagger-ui";
 import { z } from "zod";
 import dbPlugin from "../plugins/db.js";
 
@@ -15,38 +13,16 @@ app.get(
   "/health",
   {
     schema: {
-      summary: "Health check",
       response: {
         200: {
           type: "object",
-          properties: {
-            ok: { type: "boolean" },
-          },
+          properties: { ok: { type: "boolean" } },
         },
       },
     },
   },
   async () => ({ ok: true }),
 );
-
-// Swagger / OpenAPI
-await app.register(swagger, {
-  openapi: {
-    info: {
-      title: "Fastify SQLite API",
-      description: "CRUD API backed by SQLite",
-      version: "1.0.0",
-    },
-  },
-});
-
-await app.register(swaggerUI, {
-  routePrefix: "/docs",
-  uiConfig: {
-    docExpansion: "list",
-    deepLinking: false,
-  },
-});
 
 const CreateRecordSchema = z.object({
   name: z.string().min(1),
@@ -58,7 +34,6 @@ app.post(
   "/records",
   {
     schema: {
-      summary: "Create a record",
       body: {
         type: "object",
         required: ["name"],
@@ -88,7 +63,7 @@ app.post(
     const result = app.db
       .prepare(
         `INSERT INTO records (name, value, updated_at)
-     VALUES (?, ?, datetime('now'))`,
+         VALUES (?, ?, datetime('now'))`,
       )
       .run(parsed.data.name, parsed.data.value ?? null);
 
@@ -105,7 +80,6 @@ app.get(
   "/records",
   {
     schema: {
-      summary: "List records",
       querystring: {
         type: "object",
         properties: {
@@ -144,9 +118,9 @@ app.get(
       return app.db
         .prepare(
           `SELECT * FROM records
-       WHERE name LIKE ?
-       ORDER BY id ASC
-       LIMIT ? OFFSET ?`,
+           WHERE name LIKE ?
+           ORDER BY id ASC
+           LIMIT ? OFFSET ?`,
         )
         .all(`%${q.name}%`, q.limit, q.offset);
     }
@@ -154,8 +128,8 @@ app.get(
     return app.db
       .prepare(
         `SELECT * FROM records
-     ORDER BY id ASC
-     LIMIT ? OFFSET ?`,
+         ORDER BY id ASC
+         LIMIT ? OFFSET ?`,
       )
       .all(q.limit, q.offset);
   },
@@ -166,12 +140,9 @@ app.get(
   "/records/:id",
   {
     schema: {
-      summary: "Get record by ID",
       params: {
         type: "object",
-        properties: {
-          id: { type: "number" },
-        },
+        properties: { id: { type: "number" } },
         required: ["id"],
       },
     },
@@ -192,12 +163,11 @@ app.put(
   "/records/:id",
   {
     schema: {
-      summary: "Update a record (partial body allowed)",
       params: {
         type: "object",
         required: ["id"],
         properties: {
-          id: { type: "string", description: "Record ID (path param)" },
+          id: { type: "string" },
         },
       },
       body: {
@@ -220,7 +190,6 @@ app.put(
           },
         },
         400: {
-          description: "Invalid id OR body validation error",
           oneOf: [
             {
               type: "object",
@@ -275,33 +244,22 @@ app.delete(
   "/records/:id",
   {
     schema: {
-      summary: "Delete a record",
       params: {
         type: "object",
         required: ["id"],
         properties: {
-          id: { type: "number", description: "Record ID" },
+          id: { type: "number" },
         },
       },
       response: {
-        204: {
-          description: "Deleted successfully",
-        },
+        204: { description: "Deleted successfully" },
         400: {
-          description: "Invalid ID",
           type: "object",
-          properties: {
-            error: { type: "string" },
-          },
-          example: { error: "Invalid id" },
+          properties: { error: { type: "string" } },
         },
         404: {
-          description: "Record not found",
           type: "object",
-          properties: {
-            error: { type: "string" },
-          },
-          example: { error: "Not found" },
+          properties: { error: { type: "string" } },
         },
       },
     },
