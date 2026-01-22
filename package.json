@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "import:csv": "node scripts/importCsv.js"
+    "import:csv": "node scripts/importCsv.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
   },
   "author": "Sokunthel Chheang",
   "license": "ISC",
